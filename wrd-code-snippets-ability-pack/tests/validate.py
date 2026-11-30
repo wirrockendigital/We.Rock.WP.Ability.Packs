@@ -18,6 +18,9 @@ valid={'expected_revision':'a'*64,'reason':'Verification','changes':{'name':'Exa
 jsonschema.validate(valid,schema)
 for bad in [dict(valid,active=True),dict(valid,expected_revision='stale'),dict(valid,changes={'name':'Example','code':'','scope':'single-use'}),dict(valid,changes={'name':'Example','code':'','scope':'global','active':True})]:
     assert not jsonschema.Draft7Validator(schema).is_valid(bad)
+# Protect native placeholders without relying on a version-specific model property.
+for version in ['4.0.0', '4.1.1']:
+    subprocess.run(['php',str(root/'tests/preview-drafts.php'),version],check=True)
 (root/'coverage/ability-schemas.json').write_text(json.dumps(defs,indent=2)+'\n')
 if len(sys.argv)>1:
     # The real vendor parser check is available when a licensed source path is supplied.

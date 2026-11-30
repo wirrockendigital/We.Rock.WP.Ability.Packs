@@ -1,8 +1,8 @@
 {
   "slug": "wrd-code-snippets-ability-pack",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "target_plugin": "code-snippets-pro/code-snippets.php",
-  "tested_target_plugin_version": "4.0.0",
+  "tested_target_plugin_version": "4.1.1",
   "requires_plugin": "agent-connector-for-wp",
   "license": "GPL-3.0-or-later"
 }

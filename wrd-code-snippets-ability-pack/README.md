@@ -4,7 +4,7 @@ Local snippet discovery, validation, creation, editing, activation, and lifecycl
 
 ## Compatibility
 
-Pack version: **0.1.0**. Reviewed target: **Code Snippets Pro 4.0.0** (`code-snippets-pro/code-snippets.php`). Requires WordPress 7.0+, PHP 8.1+, the named target plugin, and [Agent Connector for WP](https://github.com/soflyy/agent-connector-for-wp). The target version is informative; native capability checks determine which operations are available.
+Pack version: **0.1.2**. Reviewed target: **Code Snippets Pro 4.1.1** (`code-snippets-pro/code-snippets.php`), with the native adapter also checked against installed 4.0.0 sources. Requires WordPress 7.0+, PHP 8.1+, the named target plugin, and [Agent Connector for WP](https://github.com/soflyy/agent-connector-for-wp). The target version is informative; native capability checks determine which operations are available.
 
 ## Install
 
@@ -13,6 +13,8 @@ Follow the [AI-agent installation guide](../INSTALL_FOR_AI_AGENTS.md) to check t
 ## Use
 
 Start with `code-snippets/get-status` and `code-snippets/list-snippets`. Create or edit an inactive snippet through a preview; activation requires `acknowledge_execution: true` because it enables code execution.
+
+Snippet metadata includes `draft` for native unsaved preview placeholders. Use the native Code Snippets editor to manage those placeholders; the pack protects them throughout mutation previews and execution.
 
 Available abilities:
 

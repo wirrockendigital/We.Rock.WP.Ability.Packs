@@ -5,7 +5,7 @@ namespace {
     if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
     define('ABSPATH', __DIR__ . '/'); define('ARRAY_A', 'ARRAY_A');
     $pack=$argv[1]; $scenario=$argv[2];
-    $versions=['ninja'=>['NFW_ENGINE_VERSION','4.9.2'],'snippets'=>['CODE_SNIPPETS_VERSION','4.0.0'],'media'=>['RML_VERSION','4.23.7'],'cookie'=>['RCB_VERSION','5.4.0']];
+    $versions=['ninja'=>['NFW_ENGINE_VERSION','4.9.2'],'snippets'=>['CODE_SNIPPETS_VERSION','4.1.1'],'media'=>['RML_VERSION','4.23.7'],'cookie'=>['RCB_VERSION','5.4.0']];
     if($scenario!=='inactive') define($versions[$pack][0],$scenario==='current'?$versions[$pack][1]:'99.0.0');
     /** Keep all test failures and permission outcomes independent from WordPress. */
     class WP_Error { public function __construct(public string $code,public string $message,public array $data=[]){} }

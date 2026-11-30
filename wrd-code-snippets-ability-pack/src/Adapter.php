@@ -42,7 +42,19 @@ final class Adapter
     /** Build safe metadata; code and descriptions require a separate explicit read. */
     public static function project(Snippet $s): array
     {
-        return ['id'=>$s->id,'name'=>$s->name,'scope'=>$s->scope,'priority'=>$s->priority,'active'=>$s->active,'trashed'=>$s->trashed,'locked'=>$s->locked,'cloud_linked'=>(bool)$s->cloud_id,'condition_id'=>$s->condition_id,'tags'=>$s->tags,'revision'=>self::revision($s)];
+        return ['id'=>$s->id,'name'=>$s->name,'scope'=>$s->scope,'priority'=>$s->priority,'active'=>$s->active,'trashed'=>$s->trashed,'draft'=>self::isPreviewDraft($s),'locked'=>$s->locked,'cloud_linked'=>(bool)$s->cloud_id,'condition_id'=>$s->condition_id,'tags'=>$s->tags,'revision'=>self::revision($s)];
+    }
+
+    /** Read the native placeholder status before model normalization loses active=-2. */
+    private static function isPreviewDraft(Snippet $s): bool
+    {
+        if ($s->id === 0) return false;
+        global $wpdb;
+        $table = code_snippets()->db->get_table_name(false);
+        $status = $wpdb->get_var($wpdb->prepare("SELECT active FROM `$table` WHERE id=%d", $s->id));
+        // An unreadable or vanished native row cannot establish a safe mutation target.
+        if ($status === null || $wpdb->last_error) throw new \RuntimeException('Native snippet status unavailable.');
+        return (int)$status === -2;
     }
 
     /** Cover the entire native row and lock state, including unexposed fields. */
@@ -90,7 +102,7 @@ final class Adapter
     /** Dispatch reads and mutation previews using the same validation rules. */
     public static function run(string $operation, array $a)
     {
-        if ($operation === 'get-status') return ['version'=>defined('CODE_SNIPPETS_VERSION')?CODE_SNIPPETS_VERSION:null,'source_version'=>'4.0.0','source_version_matches'=>defined('CODE_SNIPPETS_VERSION')&&CODE_SNIPPETS_VERSION==='4.0.0','version_policy'=>'informational','supported'=>self::guard()===null,'safe_mode'=>defined('CODE_SNIPPETS_SAFE_MODE')&&(bool)CODE_SNIPPETS_SAFE_MODE,'scopes'=>self::SCOPES];
+        if ($operation === 'get-status') return ['version'=>defined('CODE_SNIPPETS_VERSION')?CODE_SNIPPETS_VERSION:null,'source_version'=>'4.1.1','source_version_matches'=>defined('CODE_SNIPPETS_VERSION')&&CODE_SNIPPETS_VERSION==='4.1.1','version_policy'=>'informational','supported'=>self::guard()===null,'safe_mode'=>defined('CODE_SNIPPETS_SAFE_MODE')&&(bool)CODE_SNIPPETS_SAFE_MODE,'scopes'=>self::SCOPES];
         if ($error=self::guard($operation,$a['scope']??null)) return $error;
         if ($operation==='list-snippets') return self::listing($a);
         if ($operation==='validate-code') return self::validate($a['code'],$a['scope']);
@@ -123,7 +135,8 @@ final class Adapter
             if (!$s) return self::error('missing','Snippet not found.');
             $revision=$operation==='create-snippet' ? self::listing([])['catalog_revision'] : self::revision($s);
             if (!hash_equals($revision,$a['expected_revision'])) return self::error('revision','State changed. Read the current revision before retrying.');
-            if ($s->locked || $s->cloud_id || $s->condition_id || !in_array($s->scope,self::SCOPES,true)) return self::error('protected','Locked, cloud-linked, conditional or unsupported snippets require native administration.');
+            // Native preview placeholders belong to the editor lifecycle, including during dry runs.
+            if (self::isPreviewDraft($s) || $s->locked || $s->cloud_id || $s->condition_id || !in_array($s->scope,self::SCOPES,true)) return self::error('protected','Preview drafts, locked, cloud-linked, conditional or unsupported snippets require native administration.');
             if (in_array($operation,['create-snippet','update-snippet'],true)) {
                 if ($s->active || $s->trashed) return self::error('state','Deactivate or restore the snippet before editing.');
                 foreach ($a['changes'] as $field=>$value) $s->{$field==='description'?'desc':$field}=$value;
